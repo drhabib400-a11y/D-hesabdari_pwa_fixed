@@ -235,22 +235,25 @@ function bankDigits(v){return normalizeDigits(v).replace(/[۰-۹]/g,d=>'۰۱۲۳
 function parseBankSms(raw){
  const t=bankDigits(raw||'').replace(/\u066c/g,',');
  if(!/بانک\s*ملی|بانك\s*ملي/i.test(t))return{error:'این پیامک با الگوی بانک ملی ایران تطبیق ندارد.'};
- const am=t.match(/انتقال[یي]\s*:\s*([\d,٬،.]+)\s*([+-])/i),ac=t.match(/حساب\s*:\s*(\d{4,})/i),ba=t.match(/مانده\s*:\s*([\d,٬،.]+)/i),tm=t.match(/(\d{4})\s*[-–]\s*(\d{1,2}:\d{2})/);
- if(!am||!ac||!ba)return{error:'مبلغ انتقالی، شماره حساب یا مانده پیدا نشد. متن پیامک را کامل کپی کنید.'};
- const amount=Number(am[1].replace(/[,٬،.]/g,'')),balance=Number(ba[1].replace(/[,٬،.]/g,''));
+ const am=t.match(/(انتقال[یي]?|پایانه\s*فروش|سود)\s*:\s*([\d,٬،.]+)\s*([+-])/i),ac=t.match(/حساب\s*:\s*(\d{4,})/i),ba=t.match(/مانده\s*:\s*([\d,٬،.]+)/i),tm=t.match(/(\d{4})\s*[-–]\s*(\d{1,2}:\d{2})/);
+ if(!am||!ac||!ba)return{error:'نوع تراکنش، مبلغ، شماره حساب یا مانده پیدا نشد. متن پیامک را کامل کپی کنید.'};
+ const kind=am[1].replace(/ي/g,'ی'),amount=Number(am[2].replace(/[,٬،.]/g,'')),balance=Number(ba[1].replace(/[,٬،.]/g,''));
  if(!Number.isSafeInteger(amount)||amount<=0||!Number.isSafeInteger(balance))return{error:'مبلغ پیامک معتبر نیست.'};
- return{bank:'بانک ملی ایران',amount,type:am[2]==='+'?'in':'out',account:ac[1].slice(-5),balance,stamp:tm?tm[1]+'-'+tm[2]:'',raw:String(raw).trim()};
+ const type=am[3]==='+'?'in':'out';
+ const category=/^سود$/.test(kind)?'سود بانکی':/^پایانه/.test(kind)?'خرید با کارت بانکی':'تراکنش بانکی';
+ const title=/^سود$/.test(kind)?'سود بانکی':/^پایانه/.test(kind)?'خرید پایانه فروش':'انتقال بانکی';
+ return{bank:'بانک ملی ایران',amount,type,category,title,kind,account:ac[1].slice(-5),balance,stamp:tm?tm[1]+'-'+tm[2]:'',raw:String(raw).trim()};
 }
 function previewBankSms(){
  const p=parseBankSms($('bankSmsText').value.trim()),box=$('bankSmsPreview'),btn=$('saveBankSmsBtn');smsDraft=null;btn.style.display='none';
  if(p.error){box.textContent=p.error;return}
  if(txs.some(x=>x.source==='bank-sms'&&x.bankRaw===p.raw)){box.textContent='این پیامک قبلاً ثبت شده است.';return}
- smsDraft=p;box.innerHTML='<b>بانک:</b> '+esc(p.bank)+'<br><b>نوع:</b> '+(p.type==='out'?'برداشت':'واریز')+'<br><b>مبلغ:</b> '+fa(p.amount)+' ریال<br><b>شماره حساب:</b> '+esc(p.account)+'<br><b>مانده:</b> '+fa(p.balance)+' ریال<br><b>زمان:</b> '+esc(p.stamp||'مشخص نیست')+'<br>لطفاً اطلاعات را بررسی کنید.';
+ smsDraft=p;box.innerHTML='<b>بانک:</b> '+esc(p.bank)+'<br><b>نوع:</b> '+(p.type==='out'?'برداشت':'واریز')+' ('+esc(p.kind)+')'+'<br><b>مبلغ:</b> '+fa(p.amount)+' ریال<br><b>شماره حساب:</b> '+esc(p.account)+'<br><b>مانده:</b> '+fa(p.balance)+' ریال<br><b>زمان:</b> '+esc(p.stamp||'مشخص نیست')+'<br>لطفاً اطلاعات را بررسی کنید.';
  btn.style.display='block';
 }
 function saveBankSms(){
  if(!smsDraft)return;const p=smsDraft,id=Date.now();
- const tx={id,type:p.type,title:(p.type==='out'?'برداشت بانکی':'واریز بانکی')+' — حساب '+p.account,amount:p.amount,category:'تراکنش بانکی',note:'مانده پس از تراکنش: '+p.balance+' ریال',source:'bank-sms',bank:p.bank,account:p.account,bankBalance:p.balance,bankStamp:p.stamp,bankRaw:p.raw,date:jalaliDate()};
+ const tx={id,type:p.type,title:p.title+' — حساب '+p.account,amount:p.amount,category:p.category,note:'مانده پس از تراکنش: '+p.balance+' ریال',source:'bank-sms',bank:p.bank,account:p.account,bankBalance:p.balance,bankStamp:p.stamp,bankRaw:p.raw,date:jalaliDate()};
  const other=txs.find(x=>x.source==='bank-sms'&&!x.transferId&&x.type!==tx.type&&Number(x.amount)===tx.amount&&x.bankStamp&&x.bankStamp===tx.bankStamp&&x.account!==tx.account);
  if(other){const tid='TR-'+Math.min(Number(other.id)||id,id)+'-'+Math.max(Number(other.id)||id,id);tx.transferId=tid;other.transferId=tid;other.category='انتقال بین حساب‌ها';tx.category='انتقال بین حساب‌ها';}
  txs.unshift(tx);localStorage.setItem(KEY,JSON.stringify(txs));$('bankSmsText').value='';$('bankSmsPreview').textContent=other?'انتقال بین حساب‌های '+other.account+' و '+tx.account+' شناسایی شد.':'پیامک ثبت شد؛ پیامک طرف مقابل را هم وارد کنید تا انتقال شناسایی شود.';
