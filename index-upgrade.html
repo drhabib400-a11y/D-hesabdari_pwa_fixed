@@ -208,14 +208,15 @@ input,select,textarea,button{max-width:100%;touch-action:manipulation}
 </div>
 <script>
 'use strict';
-const KEY='senior_accounting_v1', NOTEKEY='senior_notes_v1', FREEKEY='senior_free_note_v1', CLOCKKEY='senior_clock_type_v1', SHOPKEY='senior_shopping_v1', SPEECHKEY='senior_speech_enabled_v1', REMKEY='senior_reminders_v1';
+const KEY='senior_accounting_rial_v2', NOTEKEY='senior_notes_v1', FREEKEY='senior_free_note_v1', CLOCKKEY='senior_clock_type_v1', SHOPKEY='senior_shopping_rial_v2', SPEECHKEY='senior_speech_enabled_v1', REMKEY='senior_reminders_v1';
 const $=id=>document.getElementById(id);
 const safeParse=(key,fallback)=>{try{const x=JSON.parse(localStorage.getItem(key)||'null');return x??fallback}catch(e){return fallback}};
 let txs=safeParse(KEY,[]), notes=safeParse(NOTEKEY,[]), shoppingItems=safeParse(SHOPKEY,[]), reminders=safeParse(REMKEY,[]), monthOffset=0, voiceTarget='tx', toastTimer=null, pendingNoteVoice=false, pendingShoppingVoice=false, pendingVoiceTransaction=false, alarmAudioContext=null;
 const CURRENCY_VERSION_KEY='senior_accounting_currency_version_v2';
 if(localStorage.getItem(CURRENCY_VERSION_KEY)!=='2'){
- txs=txs.map(t=>({...t,amount:Number(t.amount||0)*10}));
- shoppingItems=shoppingItems.map(x=>({...x,amount:Number(x.amount||0)*10}));
+ const legacyTxs=safeParse('senior_accounting_v1',[]),legacyShopping=safeParse('senior_shopping_v1',[]);
+ txs=localStorage.getItem(KEY)!==null?txs:legacyTxs.map(t=>({...t,amount:Number(t.amount||0)*10}));
+ shoppingItems=localStorage.getItem(SHOPKEY)!==null?shoppingItems:legacyShopping.map(x=>({...x,amount:Number(x.amount||0)*10}));
  localStorage.setItem(KEY,JSON.stringify(txs));localStorage.setItem(SHOPKEY,JSON.stringify(shoppingItems));
  localStorage.setItem(CURRENCY_VERSION_KEY,'2');
 }
