@@ -306,8 +306,8 @@ function renderBankAccounts(){
  const root=$('bankAccountsSummary');if(!root)return;
  if($('bankStartDate')){$('bankStartDate').value=bankStartDate||jalaliDate();$('bankStartDate').disabled=Boolean(bankStartDate)}
  if(!bankAccounts.length){root.innerHTML='هنوز حسابی تعریف نشده است. تاریخ شروع و موجودی اولیه اولین حساب را ثبت کنید.';return}
- const start=bankDateKey(bankStartDate);
- root.innerHTML='<div class="settingsline"><span>تاریخ شروع مشترک</span><b>'+esc(bankStartDate)+'</b></div>'+bankAccounts.map(a=>{
+ const start=bankDateKey(bankStartDate),total=bankAccounts.reduce((sum,a)=>{const ar=txs.filter(t=>t.source==='bank-sms'&&t.bank===a.bank&&String(t.account)===String(a.account)&&(!start||!bankDateKey(t.date)||bankDateKey(t.date)>=start));return sum+Number(a.openingBalance||0)+ar.filter(t=>t.type==='in').reduce((n,t)=>n+Number(t.amount||0),0)-ar.filter(t=>t.type==='out').reduce((n,t)=>n+Number(t.amount||0),0)},0);
+ root.innerHTML='<div class="settingsline"><span>تاریخ شروع مشترک</span><b>'+esc(bankStartDate)+'</b></div><div class="settingsline"><b>مجموع موجودی همه حساب‌ها</b><b>'+fa(total)+' ریال</b></div>'+bankAccounts.map(a=>{
   const ar=txs.filter(t=>t.source==='bank-sms'&&t.bank===a.bank&&String(t.account)===String(a.account)&&(!start||!bankDateKey(t.date)||bankDateKey(t.date)>=start));
   const ins=ar.filter(t=>t.type==='in').reduce((n,t)=>n+Number(t.amount||0),0),outs=ar.filter(t=>t.type==='out').reduce((n,t)=>n+Number(t.amount||0),0),current=Number(a.openingBalance||0)+ins-outs;
   const latest=ar.slice().sort((x,y)=>bankDateKey(x.date)-bankDateKey(y.date)||(Number(x.id)||0)-(Number(y.id)||0)).pop(),diff=latest&&Number.isFinite(Number(latest.bankBalance))?current-Number(latest.bankBalance):0;
