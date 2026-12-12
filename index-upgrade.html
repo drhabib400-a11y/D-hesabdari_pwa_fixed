@@ -234,6 +234,15 @@ function saveTx(type,source='manual'){const title=$(type==='out'?'expenseTitle':
 function bankDigits(v){return normalizeDigits(v).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))}
 function parseBankSms(raw){
  const t=bankDigits(raw||'').replace(/\u066c/g,',');
+ if(/\bبلو\b|بلو\s*بانک/i.test(t)){
+  const profit=/سود\s*شما/i.test(t),am=profit?t.match(/([\d,٬،.]+)\s*ریال\s*بابت\s*سود/i):t.match(/برداشت\s*پول[\s\S]*?([\d,٬،.]+)\s*ریال\s*از\s*حساب/i);
+  const ba=t.match(/موجودی\s*:\s*([\d,٬،.]+)\s*ریال?/i),dt=t.match(/(\d{4})[./-](\d{1,2})[./-](\d{1,2})/),tm=t.match(/(\d{1,2}:\d{2}(?::\d{2})?)/);
+  if(!am||!ba||!dt)return{error:'نوع تراکنش، مبلغ، موجودی یا تاریخ پیامک بلو پیدا نشد. متن کامل پیامک را کپی کنید.'};
+  const amount=Number(am[1].replace(/[,٬،.]/g,'')),balance=Number(ba[1].replace(/[,٬،.]/g,''));
+  if(!Number.isSafeInteger(amount)||amount<=0||!Number.isSafeInteger(balance))return{error:'مبلغ پیامک معتبر نیست.'};
+  const date=dt[1]+'.'+String(dt[2]).padStart(2,'0')+'.'+String(dt[3]).padStart(2,'0'),type=profit?'in':'out';
+  return{bank:'بلو',amount,type,category:profit?'سود بانکی':'برداشت بانکی',title:profit?'سود ماهانه بلو':'برداشت از حساب بلو',kind:profit?'سود ماهانه':'برداشت پول',account:'بلو',balance,date,stamp:date+(tm?' '+tm[1]:''),raw:String(raw).trim()};
+ }
  if(/بانک\s*سامان|بانك\s*سامان/i.test(t)){
   const dep=t.match(/واریز\s*مبلغ\s*([\d,٬،.]+)\s*ریال?/i),wd=t.match(/برداشت\s*مبلغ\s*([\d,٬،.]+)(?:\s*ریال)?/i),am=dep||wd;
   const ac=t.match(/(?:به|از)\s*([\d-]{15,})/i),ba=t.match(/مانده\s*([\d,٬،.]+)/i),dt=t.match(/(\d{4}\/\d{1,2}\/\d{1,2})/),tm=t.match(/(\d{1,2}:\d{2}(?::\d{2})?)/);
