@@ -107,30 +107,18 @@ input,select,textarea,button{max-width:100%;touch-action:manipulation}
   .cover-title{font-size:16px}
 }
 
-</style>
+.today-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 14px 0;padding:10px 13px;border:1px solid #d6e5f4;border-radius:12px;background:linear-gradient(100deg,#f3f8ff,#fff);color:#164d80;font-size:13px;font-weight:bold}.today-live{font-size:10px;color:#0a8c61;white-space:nowrap}.daily-report{border-top:3px solid #0b82c9}.daily-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.daily-heading h2{margin-bottom:10px}.daily-heading span{font-size:11px;color:#6b8199}.daily-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.daily-grid>div{min-width:0;padding:10px 6px;border-radius:10px;background:#f2f7fc;text-align:center}.daily-grid small{display:block;color:#637c97;font-size:11px;margin-bottom:6px}.daily-grid b{display:block;font-size:14px;overflow-wrap:anywhere}.daily-transactions{margin-top:9px;padding-top:7px;border-top:1px solid #e3edf6}.daily-transactions .transaction{padding:7px 0}.daily-transactions .money{font-size:12px}@media(max-width:390px){.today-strip{margin-left:9px;margin-right:9px;font-size:11px;padding:9px}.daily-grid{gap:5px}.daily-grid>div{padding:8px 3px}.daily-grid b{font-size:12px}}</style>
 </head>
 <body>
 <div class="app">
 <header><div class="brand"><div class="logo">📒🔊</div><div><h1>حسابداری شخصی برای سالمندان</h1><p>ساده • سریع • با مرامِ سخنگو</p></div></div></header>
 <div class="connection-bar" role="status" aria-live="polite"><span id="networkPill" class="connection-pill neutral">در حال بررسی اینترنت…</span><span id="speechPill" class="connection-pill neutral">بررسی گفتار…</span><span id="storagePill" class="connection-pill neutral">ذخیره روی همین دستگاه</span><div id="connectionHelp" class="connection-help">اطلاعات دفتر آفلاین هم قابل استفاده است؛ تشخیص گفتار ممکن است به اینترنت و مرورگر سازگار نیاز داشته باشد.</div></div>
+<div class="today-strip"><span id="todayDateTime">تاریخ و ساعت امروز</span><span class="today-live">● گزارش زنده</span></div>
 <main>
 <section id="home" class="page active">
-  <div class="planner-cover">
-    <div class="cover-copy">
-      <span class="cover-kicker">سررسید مالی • نسخه شخصی</span>
-      <h2 class="cover-title">دفتر دخل‌وخرج<br>من و با مرام</h2>
-      <p class="cover-subtitle">یادداشت، خرید و حساب‌وکتاب؛ راحت و خوانا</p>
-      <div class="cover-date" id="coverDayDate">امروز • تاریخ فارسی</div>
-      <div class="clock-wrap" id="coverClockWrap" data-mode="digital">
-        <div class="digital-clock" id="digitalClock">--:--:--</div>
-        <div class="analog-clock" id="analogClock" aria-label="ساعت آنالوگ"><span class="clock-number n12">۱۲</span><span class="clock-number n3">۳</span><span class="clock-number n6">۶</span><span class="clock-number n9">۹</span><span class="clock-hand hour" id="hourHand"></span><span class="clock-hand minute" id="minuteHand"></span><span class="clock-hand second" id="secondHand"></span><span class="clock-pivot"></span></div>
-        <div class="cover-clock-meta" id="clockCaption">ساعت محلی دستگاه</div>
-      </div>
-      <div class="cover-controls"><button class="cover-button" onclick="openPage('settings')">⚙ تنظیمات</button><button class="cover-button" onclick="openPage('notes')">✎ دفتر روزانه</button><button class="cover-button" onclick="openPage('shopping')">🛒 خرید روزانه</button></div>
-    </div><div class="cover-emblem"><div class="cover-book-icon">📒</div><small>دفتر من، حساب من</small></div>
-  </div>
   <div class="balance"><div class="label">💳 موجودی فعلی</div><div class="amount" id="balance">۰</div><div class="currency">ریال</div></div>
   <div class="quick"><button class="tile green" onclick="openPage('addExpense')"><span>▣</span>ثبت هزینه</button><button class="tile blue" onclick="openPage('addIncome')"><span>＋</span>ثبت درآمد</button><button class="tile orange" onclick="openPage('notes')"><span>▤</span>دفتر روزانه</button><button class="tile purple" onclick="openPage('shopping')"><span>🛒</span>خرید روزانه</button></div>
+  <div class="card daily-report"><div class="daily-heading"><h2>گزارش مالی امروز</h2><span id="todayReportDate">امروز</span></div><div class="daily-grid"><div><small>درآمد امروز</small><b id="todayIn" class="in">۰</b></div><div><small>هزینه امروز</small><b id="todayOut" class="out">۰</b></div><div><small>خالص امروز</small><b id="todayNet">۰</b></div></div><div id="todayTransactions" class="daily-transactions">هنوز تراکنشی امروز ثبت نشده است.</div></div>
   <div class="card"><h2>دریافت پیامک بانکی</h2><p class="muted">متن پیامک را کپی کنید؛ برنامه مبلغ ریالی، حساب و مانده را تشخیص می‌دهد.</p><button class="btn" onclick="openPage('bankSms')">＋ ثبت پیامک بانک</button></div><div class="voice"><button class="mic" onclick="greetAndSpeak()" aria-label="با مرام صحبت کن">🔊</button><div><b>با مرام، دستیار سخنگو</b><p id="voiceStatus">برای شنیدن راهنما، دکمه بلندگو را بزنید. برای ثبت با صدا، میکروفون شناور پایین صفحه است.</p></div></div>
   <div class="card"><h2>آخرین تراکنش‌ها</h2><div id="recentList" class="muted">هنوز تراکنشی ثبت نشده است.</div><button class="btn secondary" onclick="openPage('transactions')">مشاهده همه تراکنش‌ها</button></div>
 </section>
@@ -198,7 +186,7 @@ input,select,textarea,button{max-width:100%;touch-action:manipulation}
   </div>
 </section>
 <section id="shopping" class="page"><div class="card"><h2>خرید روزانه</h2><p class="muted">خرید را وارد کنید؛ مبلغ با سه‌رقمی جدا می‌شود و هزینه به حساب شما هم افزوده می‌شود.</p><div class="notebook-date" id="shoppingDate">روز هفته • تاریخ • ساعت</div><div class="field"><label for="shoppingTitle">چه چیزی خریدید؟</label><input id="shoppingTitle" placeholder="مثلاً نان و شیر"></div><div class="field"><label for="shoppingAmount">مبلغ خرید (ریال)</label><input id="shoppingAmount" class="money-input" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۱۸۰٬۰۰۰" oninput="formatMoneyField(this)"></div><button class="btn green" onclick="addShopping(false)">ثبت خرید و ثبت هزینه</button><div class="invoice-total"><span>جمع خریدهای این صفحه</span><strong id="shoppingTotal">۰ ریال</strong></div><div class="invoice-head"><span>شرح خرید</span><span style="text-align:left">مبلغ (ریال)</span><span></span></div><div id="shoppingList"></div></div></section>
-<section id="transactions" class="page"><div class="card"><h2>خلاصه حساب</h2><div class="settingsline"><span>مجموع درآمدها</span><b id="sumIn" class="in">۰ ریال</b></div><div class="settingsline"><span>مجموع هزینه‌ها</span><b id="sumOut" class="out">۰ ریال</b></div><div class="settingsline"><span>مانده فعلی</span><b id="sumNet">۰ ریال</b></div></div><div class="card"><h2>همه تراکنش‌ها</h2><div id="allList"></div><button class="btn secondary" onclick="exportData()">پشتیبان‌گیری از اطلاعات</button><button class="btn danger" onclick="clearTransactions()">پاک‌کردن همه تراکنش‌ها</button></div></section>
+<section id="transactions" class="page"><div class="card"><h2>گزارش روزانه تا این لحظه</h2><div class="settingsline"><span>درآمد امروز</span><b id="daySumIn" class="in">۰ ریال</b></div><div class="settingsline"><span>هزینه امروز</span><b id="daySumOut" class="out">۰ ریال</b></div><div class="settingsline"><span>مانده امروز</span><b id="daySumNet">۰ ریال</b></div></div><div class="card"><h2>خلاصه کل حساب</h2><div class="settingsline"><span>مجموع درآمدها</span><b id="sumIn" class="in">۰ ریال</b></div><div class="settingsline"><span>مجموع هزینه‌ها</span><b id="sumOut" class="out">۰ ریال</b></div><div class="settingsline"><span>مانده فعلی</span><b id="sumNet">۰ ریال</b></div></div><div class="card"><h2>همه تراکنش‌ها</h2><div id="allList"></div><button class="btn secondary" onclick="exportData()">پشتیبان‌گیری از اطلاعات</button><button class="btn danger" onclick="clearTransactions()">پاک‌کردن همه تراکنش‌ها</button></div></section>
 <section id="calendar" class="page"><div class="card"><h2>تقویم فارسی</h2><p class="muted">تقویم ماهانه ساده؛ تاریخ روز از تقویم فارسی دستگاه خوانده می‌شود.</p><div class="calendar-head"><button onclick="changeMonth(-1)">‹</button><b id="monthLabel">ماه جاری</b><button onclick="changeMonth(1)">›</button></div><div class="calendar-grid" id="calendarGrid"></div><button class="btn secondary" onclick="openPage('home')">بازگشت به جلد سررسید</button></div></section>
 <section id="settings" class="page"><div class="card"><h2>حساب‌های بانکی و موجودی اولیه</h2><p class="muted">ابتدا یک تاریخ شروع مشترک ثبت کنید. موجودی اولیه هر حساب مربوط به همان تاریخ است؛ سپس پیامک‌های بعد از آن تاریخ به حساب متصل می‌شوند.</p>
 <div class="field"><label for="bankStartDate">تاریخ شروع مشترک (شمسی)</label><input id="bankStartDate" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۷"></div>
@@ -239,7 +227,7 @@ function parseAmount(value){if(typeof value==='number')return Number.isFinite(va
 function formatMoneyField(input){if(!input)return;let raw=normalizeDigits(input.value).replace(/[^0-9]/g,'').replace(/^0+(?=\d)/,'');let formatted=raw.replace(/\B(?=(\d{3})+(?!\d))/g,'٬');input.value=formatted.replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);}
 function attachMoneyFormatting(){['expenseAmount','incomeAmount','shoppingAmount'].forEach(id=>{const el=$(id);if(el)el.addEventListener('blur',()=>formatMoneyField(el))})}
 function persistNotes(){localStorage.setItem(NOTEKEY,JSON.stringify(notes))}function persistShopping(){localStorage.setItem(SHOPKEY,JSON.stringify(shoppingItems))}
-function saveTx(type,source='manual'){const title=$(type==='out'?'expenseTitle':'incomeTitle').value.trim(),amount=parseAmount($(type==='out'?'expenseAmount':'incomeAmount').value);if(!title||!amount||amount<=0){alert('عنوان و مبلغ معتبر را وارد کنید.');say('لطفاً عنوان و مبلغ را بررسی کنید.');return}if(pendingVoiceTransaction)source='voice';txs.unshift({id:Date.now(),type,title,amount,category:type==='out' ? $('expenseCategory').value : 'درآمد',note:$(type==='out'?'expenseNote':'incomeNote').value.trim(),source,date:jalaliDate()});pendingVoiceTransaction=false;localStorage.setItem(KEY,JSON.stringify(txs));render();[$(type==='out'?'expenseTitle':'incomeTitle'),$(type==='out'?'expenseAmount':'incomeAmount'),$(type==='out'?'expenseNote':'incomeNote')].forEach(x=>x.value='');openPage('home');say((type==='in'?'درآمد':'هزینه')+' ثبت شد. '+title+'، مبلغ '+money(amount));}
+function saveTx(type,source='manual'){const title=$(type==='out'?'expenseTitle':'incomeTitle').value.trim(),amount=parseAmount($(type==='out'?'expenseAmount':'incomeAmount').value);if(!title||!amount||amount<=0){alert('عنوان و مبلغ معتبر را وارد کنید.');say('لطفاً عنوان و مبلغ را بررسی کنید.');return}if(pendingVoiceTransaction)source='voice';txs.unshift({id:Date.now(),type,title,amount,category:type==='out' ? $('expenseCategory').value : 'درآمد',note:$(type==='out'?'expenseNote':'incomeNote').value.trim(),source,date:jalaliDate(),time:jalaliTime()});pendingVoiceTransaction=false;localStorage.setItem(KEY,JSON.stringify(txs));render();[$(type==='out'?'expenseTitle':'incomeTitle'),$(type==='out'?'expenseAmount':'incomeAmount'),$(type==='out'?'expenseNote':'incomeNote')].forEach(x=>x.value='');openPage('home');say((type==='in'?'درآمد':'هزینه')+' ثبت شد. '+title+'، مبلغ '+money(amount));}
 
 function bankDigits(v){return normalizeDigits(v).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))}
 function parseBankSms(raw){
@@ -316,10 +304,20 @@ function renderBankAccounts(){
  }).join('')+'<p class="muted">مانده فعلی = موجودی اولیه + واریزها − برداشت‌ها. پیامک‌های قدیمی‌تر از تاریخ شروع در سابقه می‌مانند اما در محاسبه موجودی این دوره وارد نمی‌شوند.</p>';
 }
 function openPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='bankSms')renderBankAccounts();if(id==='settings')renderBankAccounts();if(id==='notes')renderNotes();if(id==='shopping')renderShopping();if(id==='calendar')renderCalendar();if(id==='settings'){if($('clockType'))$('clockType').value=clockType;if($('speechToggle'))$('speechToggle').checked=speechEnabled}window.scrollTo({top:0,behavior:'smooth'})}
-function render(){const realTxs=txs.filter(t=>!t.transferId),inc=realTxs.filter(t=>t.type==='in').reduce((s,t)=>s+Number(t.amount||0),0),out=realTxs.filter(t=>t.type==='out').reduce((s,t)=>s+Number(t.amount||0),0);$('balance').textContent=fa(inc-out);const markup=arr=>arr.length?arr.map(t=>`<div class="transaction"><div class="txicon">${t.type==='in'?'💰':(t.category==='خوراک و خرید'?'🛒':t.category==='دارو و درمان'?'💊':'🧾')}</div><div class="txtext"><b>${esc(t.title)}</b><small>${esc(t.category||'')} • ${esc(t.date||'')}</small></div><div class="money ${t.type}">${t.type==='in'?'+':'−'} ${fa(t.amount)}<small style="display:block;font-weight:normal">ریال</small></div></div>`).join(''):'<p class="muted">هنوز تراکنشی ثبت نشده است.</p>';if($('recentList'))$('recentList').innerHTML=markup(txs.slice(0,4));if($('allList'))$('allList').innerHTML=markup(txs);const incSum=$('sumIn'),outSum=$('sumOut'),net=$('sumNet');if(incSum)incSum.textContent=money(inc);if(outSum)outSum.textContent=money(out);if(net)net.textContent=money(inc-out);renderBankAccounts()}
+function render(){
+ const realTxs=txs.filter(t=>!t.transferId),inc=realTxs.filter(t=>t.type==='in').reduce((s,t)=>s+Number(t.amount||0),0),out=realTxs.filter(t=>t.type==='out').reduce((s,t)=>s+Number(t.amount||0),0);
+ const todayKey=normalizeDigits(jalaliDate()).replace(/[.\/-]/g,'/'),dailyTxs=realTxs.filter(t=>normalizeDigits(String(t.date||'')).replace(/[.\/-]/g,'/')===todayKey),dayIn=dailyTxs.filter(t=>t.type==='in').reduce((s,t)=>s+Number(t.amount||0),0),dayOut=dailyTxs.filter(t=>t.type==='out').reduce((s,t)=>s+Number(t.amount||0),0);
+ $('balance').textContent=fa(inc-out);
+ const markup=arr=>arr.length?arr.map(t=>'<div class="transaction"><div class="txicon">'+(t.type==='in'?'💰':(t.category==='خوراک و خرید'?'🛒':t.category==='دارو و درمان'?'💊':'🧾'))+'</div><div class="txtext"><b>'+esc(t.title)+'</b><small>'+esc(t.category||'')+' • '+esc(t.date||'')+(t.time?' • '+esc(t.time):'')+'</small></div><div class="money '+t.type+'">'+(t.type==='in'?'+':'−')+' '+fa(t.amount)+'<small style="display:block;font-weight:normal">ریال</small></div></div>').join(''):'<p class="muted">هنوز تراکنشی ثبت نشده است.</p>';
+ if($('recentList'))$('recentList').innerHTML=markup(txs.slice(0,4));if($('allList'))$('allList').innerHTML=markup(txs);
+ const incSum=$('sumIn'),outSum=$('sumOut'),net=$('sumNet');if(incSum)incSum.textContent=money(inc);if(outSum)outSum.textContent=money(out);if(net)net.textContent=money(inc-out);
+ const set=(id,value)=>{if($(id))$(id).textContent=money(value)};set('todayIn',dayIn);set('todayOut',dayOut);set('todayNet',dayIn-dayOut);set('daySumIn',dayIn);set('daySumOut',dayOut);set('daySumNet',dayIn-dayOut);
+ if($('todayReportDate'))$('todayReportDate').textContent=jalaliDate();if($('todayTransactions'))$('todayTransactions').innerHTML=dailyTxs.length?markup(dailyTxs):'<p class="muted">هنوز تراکنشی امروز ثبت نشده است.</p>';renderBankAccounts()}
+
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function jalaliDate(){try{return new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return new Date().toLocaleDateString('fa-IR')}}
-function updateDateTime(){const now=new Date();let fullDate;try{fullDate=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now)}catch(e){fullDate=now.toLocaleDateString('fa-IR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}const clock=now.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});if($('coverDayDate'))$('coverDayDate').textContent=fullDate+' • ساعت '+clock;if($('noteDate'))$('noteDate').textContent='روز '+fullDate+' • ساعت '+clock;if($('shoppingDate'))$('shoppingDate').textContent='روز '+fullDate+' • ساعت '+clock}
+function jalaliTime(date=new Date()){return date.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit',hour12:false})}
+function updateDateTime(){const now=new Date();let fullDate;try{fullDate=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now)}catch(e){fullDate=now.toLocaleDateString('fa-IR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}const clock=now.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});if($('todayDateTime'))$('todayDateTime').textContent=fullDate+' | ساعت '+clock;if($('noteDate'))$('noteDate').textContent='روز '+fullDate+' • ساعت '+clock;if($('shoppingDate'))$('shoppingDate').textContent='روز '+fullDate+' • ساعت '+clock}
 function updateClock(){const now=new Date();if($('digitalClock'))$('digitalClock').textContent=now.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});const seconds=now.getSeconds(),minutes=now.getMinutes(),hours=now.getHours()%12;if($('hourHand'))$('hourHand').style.transform=`rotate(${hours*30+minutes*.5}deg)`;if($('minuteHand'))$('minuteHand').style.transform=`rotate(${minutes*6+seconds*.1}deg)`;if($('secondHand'))$('secondHand').style.transform=`rotate(${seconds*6}deg)`}
 function setClockType(type){clockType=type==='analog'?'analog':'digital';localStorage.setItem(CLOCKKEY,clockType);if($('coverClockWrap'))$('coverClockWrap').dataset.mode=clockType;if($('clockType'))$('clockType').value=clockType;if($('clockCaption'))$('clockCaption').textContent=clockType==='analog'?'ساعت آنالوگ':'ساعت دیجیتال';updateClock()}
 function renderNotes(){
@@ -351,7 +349,7 @@ function playAlarm(){try{if(!alarmAudioContext){const AC=window.AudioContext||wi
 function fireReminder(r){const today=localDateInputValue();r.lastFiredDate=today;if(!r.daily){r.triggered=true;r.active=false}persistReminders();playAlarm();say('یادآوری: '+r.title,true);if('Notification' in window&&Notification.permission==='granted'){try{new Notification('یادآوری با مرام',{body:r.title,tag:'reminder-'+r.id,requireInteraction:true})}catch(e){}}renderReminders()}
 function checkReminders(){const now=new Date(),today=localDateInputValue(),clock=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');let changed=false;for(const r of reminders){if(r.done||r.active===false)continue;if(r.daily){if(today>=r.date&&clock>=r.time&&r.lastFiredDate!==today){fireReminder(r);changed=true}}else if(!r.triggered){const due=new Date(r.date+'T'+r.time+':00');if(!Number.isNaN(due.getTime())&&now>=due){fireReminder(r);changed=true}}}if(changed)persistReminders()}
 function renderShopping(){const total=shoppingItems.reduce((s,x)=>s+Number(x.amount||0),0);$('shoppingTotal').textContent=money(total);$('shoppingList').innerHTML=shoppingItems.map((x,i)=>`<div class="invoice-row ${x.done?'done':''}"><div class="item-label"><input type="checkbox" aria-label="انجام شد" ${x.done?'checked':''} onchange="toggleShopping(${i},this.checked)"><span>${esc(x.title)}</span></div><div class="invoice-amount">${fa(x.amount)}</div><button class="invoice-delete" type="button" onclick="deleteShopping(${i})" aria-label="حذف">×</button></div>`).join('')||'<div class="invoice-empty">هنوز خریدی ثبت نشده است.</div>';updateDateTime()}
-function addShopping(fromVoice=false){const title=$('shoppingTitle').value.trim(),amount=parseAmount($('shoppingAmount').value);if(!title||amount<=0){alert('نام خرید و مبلغ بیشتر از صفر را وارد کنید.');say('برای ثبت خرید، نام و مبلغ را وارد کنید.');return}const id=Date.now();const tx={id,type:'out',title:'خرید روزانه: '+title,amount,category:'خوراک و خرید',note:'ثبت از صفحه خرید روزانه',source:fromVoice||pendingShoppingVoice?'voice':'shopping',date:jalaliDate()};txs.unshift(tx);shoppingItems.unshift({id,title,amount,done:false,source:fromVoice||pendingShoppingVoice?'voice':'manual',txId:id,date:jalaliDate()});localStorage.setItem(KEY,JSON.stringify(txs));persistShopping();$('shoppingTitle').value='';$('shoppingAmount').value='';pendingShoppingVoice=false;render();renderShopping();say('خرید ثبت شد: '+title+'، '+money(amount)+' از حساب کسر شد.');}
+function addShopping(fromVoice=false){const title=$('shoppingTitle').value.trim(),amount=parseAmount($('shoppingAmount').value);if(!title||amount<=0){alert('نام خرید و مبلغ بیشتر از صفر را وارد کنید.');say('برای ثبت خرید، نام و مبلغ را وارد کنید.');return}const id=Date.now();const tx={id,type:'out',title:'خرید روزانه: '+title,amount,category:'خوراک و خرید',note:'ثبت از صفحه خرید روزانه',source:fromVoice||pendingShoppingVoice?'voice':'shopping',date:jalaliDate(),time:jalaliTime()};txs.unshift(tx);shoppingItems.unshift({id,title,amount,done:false,source:fromVoice||pendingShoppingVoice?'voice':'manual',txId:id,date:jalaliDate()});localStorage.setItem(KEY,JSON.stringify(txs));persistShopping();$('shoppingTitle').value='';$('shoppingAmount').value='';pendingShoppingVoice=false;render();renderShopping();say('خرید ثبت شد: '+title+'، '+money(amount)+' از حساب کسر شد.');}
 function toggleShopping(i,v){shoppingItems[i].done=v;persistShopping();renderShopping()}
 function deleteShopping(i,quiet=false){const item=shoppingItems.splice(i,1)[0];if(item&&item.txId){txs=txs.filter(t=>t.id!==item.txId);localStorage.setItem(KEY,JSON.stringify(txs));render()}persistShopping();renderShopping();if(!quiet)say('خرید حذف شد و از جمع حساب هم برداشته شد.')}
 function clearTransactions(){if(confirm('همه تراکنش‌ها پاک شوند؟ ابتدا نسخه پشتیبان بگیرید.')){txs=[];localStorage.setItem(KEY,JSON.stringify(txs));shoppingItems=[];persistShopping();render();renderShopping()}}
@@ -365,13 +363,14 @@ function floatingMicAction(){const active=document.querySelector('.page.active')
 function startVoice(){voiceTarget='tx';listenVoice()}function startNoteVoice(){voiceTarget='note';listenVoice()}
 function isClearCommand(s){return /(^|\s)(پاک|حذف|لغو|پاکش کن|حذف کن|اشتباه شد|باطل)(\s|$)/.test(String(s).trim())}
 function normalizeSpeech(s){
-  let t=String(s||'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/ۀ/g,'ه').replace(/ة/g,'ه').replace(/([۰-۹٠-٩0-9])،(?=[۰-۹٠-٩0-9])/g,'$1,').replace(/[،؛]/g,' ').replace(/‌/g,' ').replace(/\s+/g,' ').trim();
-  // Voice engines often merge Persian conjunctions: «هزارو»، «صدو»، «میلیونو».
-  const numberWords='صفر|یک|یه|یکم|دو|سه|چهار|پنج|شش|شیش|هفت|هشت|نه|ده|یازده|دوازده|سیزده|چهارده|پانزده|شانزده|شونزده|هفده|هجده|هیجده|نوزده|بیست|سی|چهل|پنجاه|شصت|هفتاد|هشتاد|نود|صد|یکصد|دویست|سیصد|چهارصد|پانصد|ششصد|هفتصد|هشتصد|نهصد|هزار|میلیون|میلیارد';
-  const fusedLeft='هزار|میلیون|میلیارد|یکصد|صد|دویست|سیصد|چهارصد|پانصد|ششصد|هفتصد|هشتصد|نهصد|یازده|دوازده|سیزده|چهارده|پانزده|شانزده|هفده|هجده|نوزده|بیست|سی|چهل|پنجاه|شصت|هفتاد|هشتاد|نود|ده';
-  const re=new RegExp('(' + fusedLeft + ')و(?=\\s*(?:'+numberWords+')(?:\\s|و|$))','g');
-  t=t.replace(re,'$1 و ').replace(/\s+/g,' ').trim();
-  return t;
+ let t=String(s||'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/ۀ/g,'ه').replace(/ة/g,'ه').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/([۰-۹0-9])،(?=[۰-۹0-9])/g,'$1,').replace(/[،؛]/g,' ').replace(/[ـ]/g,'').replace(/‌/g,' ').replace(/\s+/g,' ').trim();
+ const aliases={'تومن':'تومان','تومَن':'تومان','تومانم':'تومان','شیش':'شش','چار':'چهار','چارتا':'چهار','پونزده':'پانزده','پونصد':'پانصد','یه':'یک','یکدونه':'یک','هزارتا':'هزار'};
+ t=t.split(' ').map(w=>aliases[w]||w).join(' ');
+ t=t.replace(/(هزار|میلیون|میلیارد)(تومان|ریال|تومن)/g,'$1 $2').replace(/(\d)(تومان|تومن|ریال)/g,'$1 $2');
+ const numberWords='صفر|یک|یکم|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|یازده|دوازده|سیزده|چهارده|پانزده|شانزده|شونزده|هفده|هجده|هیجده|نوزده|بیست|سی|چهل|پنجاه|شصت|هفتاد|هشتاد|نود|صد|یکصد|دویست|سیصد|چهارصد|پانصد|ششصد|هفتصد|هشتصد|نهصد|هزار|میلیون|میلیارد';
+ const fusedLeft='هزار|میلیون|میلیارد|یکصد|صد|دویست|سیصد|چهارصد|پانصد|ششصد|هفتصد|هشتصد|نهصد|یازده|دوازده|سیزده|چهارده|پانزده|شانزده|هفده|هجده|نوزده|بیست|سی|چهل|پنجاه|شصت|هفتاد|هشتاد|نود|ده';
+ const re=new RegExp('('+fusedLeft+')و(?=\s*(?:'+numberWords+')(?:\s|و|$))','g');
+ return t.replace(re,'$1 و ').replace(/\s+/g,' ').trim();
 }
 const persianNumbers={'صفر':0,'یک':1,'یه':1,'یکم':1,'دو':2,'سه':3,'چهار':4,'پنج':5,'شش':6,'شیش':6,'هفت':7,'هشت':8,'نه':9,'ده':10,'یازده':11,'دوازده':12,'سیزده':13,'چهارده':14,'پانزده':15,'شانزده':16,'شونزده':16,'هفده':17,'هجده':18,'هیجده':18,'نوزده':19,'بیست':20,'سی':30,'چهل':40,'پنجاه':50,'شصت':60,'هفتاد':70,'هشتاد':80,'نود':90,'صد':100,'یکصد':100,'دویست':200,'سیصد':300,'چهارصد':400,'پانصد':500,'ششصد':600,'هفتصد':700,'هشتصد':800,'نهصد':900};
 const numberUnits=new Set(['هزار','میلیون','میلیارد']);
@@ -392,29 +391,16 @@ function parseNumberPhrase(tokens,start){
   return {amount,used,end:i-1,found};
 }
 function extractVoiceAmountAndTitle(input){
-  const text=normalizeSpeech(input),tokens=text.split(' ');let candidates=[];
-  for(let i=0;i<tokens.length;i++){
-    if(!isNumberWordToken(tokens[i]))continue;
-    // Do not start a second parse in the middle of a number expression.
-    if(i>0&&(tokens[i-1]==='و'||isNumberWordToken(tokens[i-1])))continue;
-    const p=parseNumberPhrase(tokens,i);if(p.found&&p.amount>0&&p.used.length)candidates.push(p);
-  }
-  const currIndex=tokens.findIndex(t=>currencyWords.has(t));
-  let picked=null;
-  if(currIndex>=0){picked=candidates.filter(c=>c.end<currIndex).sort((a,b)=>b.end-a.end || b.used.length-a.used.length)[0]||null;}
-  if(!picked)picked=candidates.sort((a,b)=>b.end-a.end || b.used.length-a.used.length)[0]||null;
-  if(!picked){const cleaned=tokens.filter(t=>!commandWords.has(t)&&!currencyWords.has(t)).join(' ').trim();return{amount:0,title:cleaned,sourceText:text}}
-  const keep=new Set(picked.used); // remove connecting «و» inside the spoken amount too
-  const start=Math.min(...picked.used),end=Math.max(...picked.used);
-  for(let i=start;i<=end;i++){if(tokens[i]==='و'||isNumberWordToken(tokens[i]))keep.add(i)}
-  // Remove the currency word immediately following the number expression.
-  if(tokens[picked.end+1]&&currencyWords.has(tokens[picked.end+1]))keep.add(picked.end+1);
-  const title=tokens.filter((t,i)=>!keep.has(i)&&!commandWords.has(t)&&!currencyWords.has(t)).join(' ').replace(/\s+/g,' ').trim();
-  // مبالغ گفتاری به‌صورت پیش‌فرض تومان هستند؛ فقط اگر کاربر صریحاً «ریال» بگوید، تبدیل انجام نمی‌شود.
-  const spokenInRial=/(^|\\s)ریال($|\\s)/.test(text);
-  const rialAmount=spokenInRial?picked.amount:picked.amount*10;
-  if(!Number.isSafeInteger(rialAmount)||rialAmount<=0)return{amount:0,title,sourceText:text};
-  return{amount:rialAmount,title,sourceText:text,unit:'ریال'};
+ const text=normalizeSpeech(input),tokens=text.split(' '),candidates=[];
+ for(let i=0;i<tokens.length;i++){if(!isNumberWordToken(tokens[i]))continue;if(i>0&&(tokens[i-1]==='و'||isNumberWordToken(tokens[i-1])))continue;const p=parseNumberPhrase(tokens,i);if(p.found&&p.amount>0&&p.used.length)candidates.push(p)}
+ const currIndex=tokens.findIndex(t=>currencyWords.has(t));let picked=null;
+ if(currIndex>=0)picked=candidates.filter(c=>c.end<currIndex).sort((a,b)=>b.end-a.end||b.used.length-a.used.length)[0]||null;
+ if(!picked)picked=candidates.sort((a,b)=>b.end-a.end||b.used.length-a.used.length)[0]||null;
+ if(!picked){const cleaned=tokens.filter(t=>!commandWords.has(t)&&!currencyWords.has(t)&&!['برای','به','لطفا','لطفاً'].includes(t)).join(' ').trim();return{amount:0,title:cleaned,sourceText:text}}
+ const keep=new Set(picked.used),start=Math.min(...picked.used),end=Math.max(...picked.used);for(let i=start;i<=end;i++)if(tokens[i]==='و'||isNumberWordToken(tokens[i]))keep.add(i);if(tokens[picked.end+1]&&currencyWords.has(tokens[picked.end+1]))keep.add(picked.end+1);if(currIndex>=0)keep.add(currIndex);
+ const title=tokens.filter((t,i)=>!keep.has(i)&&!commandWords.has(t)&&!['برای','به','لطفا','لطفاً'].includes(t)).join(' ').replace(/\s+/g,' ').trim();
+ const spokenInRial=/(^|\s)ریال($|\s)/.test(' '+text+' '),rialAmount=spokenInRial?picked.amount:picked.amount*10;
+ if(!Number.isSafeInteger(rialAmount)||rialAmount<=0)return{amount:0,title,sourceText:text};return{amount:rialAmount,title,sourceText:text,unit:'ریال'};
 }
 function undoLastVoiceTransaction(){const idx=txs.findIndex(t=>t.source==='voice');if(idx<0)return false;const removed=txs.splice(idx,1)[0];localStorage.setItem(KEY,JSON.stringify(txs));if(removed.id){shoppingItems=shoppingItems.filter(s=>s.txId!==removed.id);persistShopping()}render();renderShopping();say('ثبت صوتی قبلی حذف شد: '+(removed.title||'تراکنش')+'، '+money(removed.amount),true);return true}
 function undoLastVoiceNote(){const last=notes.findIndex(n=>n.source==='voice');if(last>=0){const n=notes.splice(last,1)[0];persistNotes();renderNotes();say('مورد صوتی از دفتر پاک شد: '+n.text,true);return true}return false}
