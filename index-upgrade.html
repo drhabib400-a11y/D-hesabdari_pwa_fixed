@@ -283,7 +283,30 @@ function parseBankSms(raw){
   const type=dep?'in':'out',kind=dep?'واریز':'برداشت';
   return{bank:'بانک سامان',amount,type,category:dep?'واریز بانکی':'خرید کالا',title:dep?'واریز بانکی':'برداشت بابت خرید کالا',kind,account:ac[1],balance,date:dt?dt[1]:'',stamp:(dt?dt[1]:'')+(tm?' '+tm[1]:''),raw:String(raw).trim()};
  }
- if(!/بانک\s*ملی|بانك\s*ملي/i.test(t))return{error:'فعلاً الگوهای بانک ملی، بانک سامان و بلو پشتیبانی می‌شوند.'};
+ if(!/بانک\s*ملی|بانك\s*ملي/i.test(t)){
+  // Generic parser: try to identify the registered account first, then parse common SMS patterns.
+  const normDigits=v=>String(v||'').replace(/[^\d]/g,'');
+  const matched=bankAccounts.filter(a=>normDigits(t).includes(normDigits(a.account))&&normDigits(a.account).length>=4);
+  if(matched.length===1){
+   const acc=matched[0],bank=acc.bank;
+   const amountMatch=t.match(/(?:واریز|دریافت|موفق|خرید|برداشت|انتقال|پرداخت|مبلغ|تراکنش)[\s\S]{0,55}?([\d,٬،.]{3,})\s*(?:ریال|Rial)?/i)
+    ||t.match(/([\d,٬،.]{4,})\s*ریال/i);
+   const balanceMatch=t.match(/(?:مانده|موجودی|Balance)\s*[:：]?\s*([\d,٬،.]{3,})/i);
+   const dateMatch=t.match(/(14\d{2})[\/.-](\d{1,2})[\/.-](\d{1,2})/);
+   const timeMatch=t.match(/\b(\d{1,2}:\d{2}(?::\d{2})?)\b/);
+   const amount=amountMatch?Number(amountMatch[1].replace(/[,٬،.]/g,'')):0;
+   const balance=balanceMatch?Number(balanceMatch[1].replace(/[,٬،.]/g,'')):null;
+   const isIn=/واریز|وصول|دریافت|واریز\s*به|بستانکار|افزایش\s*موجودی/i.test(t);
+   const isOut=/برداشت|خرید|پرداخت|کسر|بدهکار|انتقال\s*از/i.test(t);
+   if(!amountMatch||!Number.isSafeInteger(amount)||amount<=0||(!isIn&&!isOut)){
+    return{error:'حساب بانکی شناسایی شد ('+bank+')، اما الگوی مبلغ یا نوع تراکنش در این پیامک هنوز تعریف نشده است. یک نمونه کامل پیامک لازم است.'};
+   }
+   const date=dateMatch?dateMatch[1]+'.'+String(dateMatch[2]).padStart(2,'0')+'.'+String(dateMatch[3]).padStart(2,'0'):'';
+   return{bank,amount,type:isIn?'in':'out',category:isIn?'واریز بانکی':'برداشت بانکی',title:isIn?'واریز بانکی':'برداشت بانکی',kind:isIn?'واریز':'برداشت',account:acc.account,balance:Number.isSafeInteger(balance)?balance:null,date,stamp:date+(timeMatch?' '+timeMatch[1]:''),raw:String(raw).trim()};
+  }
+  if(matched.length>1)return{error:'چند حساب ثبت‌شده با این پیامک تطبیق دارند. شماره حساب کامل‌تر یا شناسه حساب را در متن پیامک بررسی کنید.'};
+  return{error:'بانک یا حساب پیامک با حساب‌های ثبت‌شده تطبیق داده نشد. ابتدا بانک و شماره حساب را در تنظیمات ثبت کنید.'};
+ }
  const am=t.match(/(انتقال[یي]?|پایانه\s*فروش|سود)\s*:\s*([\d,٬،.]+)\s*([+-])/i),ac=t.match(/حساب\s*:\s*(\d{4,})/i),ba=t.match(/مانده\s*:\s*([\d,٬،.]+)/i),tm=t.match(/(\d{4})\s*[-–]\s*(\d{1,2}:\d{2})/);
  if(!am||!ac||!ba)return{error:'نوع تراکنش، مبلغ، شماره حساب یا مانده پیدا نشد. متن پیامک را کامل کپی کنید.'};
  const kind=am[1].replace(/ي/g,'ی'),amount=Number(am[2].replace(/[,٬،.]/g,'')),balance=Number(ba[1].replace(/[,٬،.]/g,''));
