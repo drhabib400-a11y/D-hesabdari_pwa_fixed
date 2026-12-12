@@ -287,11 +287,11 @@ function saveBankSms(){
  txs.unshift(tx);localStorage.setItem(KEY,JSON.stringify(txs));$('bankSmsText').value='';$('bankSmsPreview').textContent=other?'انتقال بین حساب‌های '+other.account+' و '+tx.account+' شناسایی شد.':'پیامک ثبت شد؛ پیامک طرف مقابل را هم وارد کنید تا انتقال شناسایی شود.';
  $('saveBankSmsBtn').style.display='none';smsDraft=null;render();say(other?'انتقال بین دو حساب شناسایی شد.':'پیامک بانکی ثبت شد؛ مبلغ به ریال ذخیره شد.');
 }
-function bankDateKey(v){const p=normalizeDigits(v||'').match(/(\\d{4})[./-](\\d{1,2})[./-](\\d{1,2})/);return p?Number(p[1]+p[2].padStart(2,'0')+p[3].padStart(2,'0')):0}
+function bankDateKey(v){const p=normalizeDigits(v||'').match(/(\d{4})[./-](\d{1,2})[./-](\d{1,2})/);return p?Number(p[1]+p[2].padStart(2,'0')+p[3].padStart(2,'0')):0}
 function saveBankAccountSetup(){
- const date=normalizeDigits($('bankStartDate').value).replace(/[.\\-]/g,'/').trim(),bank=$('bankSetupBank').value,account=normalizeDigits($('bankSetupAccount').value).trim(),name=$('bankSetupName').value.trim(),opening=parseAmount($('bankOpeningBalance').value);
+ const date=normalizeDigits($('bankStartDate').value).replace(/[.-]/g,'/').trim(),bank=$('bankSetupBank').value,account=normalizeDigits($('bankSetupAccount').value).trim(),name=$('bankSetupName').value.trim(),opening=parseAmount($('bankOpeningBalance').value);
  const status=$('bankSetupStatus');
- if(!/^\\d{4}\\/\\d{1,2}\\/\\d{1,2}$/.test(date)){status.textContent='تاریخ را به شکل ۱۴۰۵/۰۹/۰۷ وارد کنید.';return}
+ if(!/^\d{4}\/\d{1,2}\/\d{1,2}$/.test(date)){status.textContent='تاریخ را به شکل ۱۴۰۵/۰۹/۰۷ وارد کنید.';return}
  if(bankStartDate&&date!==bankStartDate){status.textContent='تاریخ شروع پس از ثبت اولین حساب ثابت می‌ماند تا محاسبات همه حساب‌ها یک مبنا داشته باشند.';return}
  if(!account){status.textContent='شناسه حساب را دقیقاً مطابق پیامک وارد کنید.';return}
  if(!Number.isSafeInteger(opening)||opening<0){status.textContent='موجودی اولیه معتبر نیست.';return}
