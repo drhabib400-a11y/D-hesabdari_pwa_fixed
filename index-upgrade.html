@@ -234,7 +234,7 @@ function saveTx(type,source='manual'){const title=$(type==='out'?'expenseTitle':
 function bankDigits(v){return normalizeDigits(v).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))}
 function parseBankSms(raw){
  const t=bankDigits(raw||'').replace(/\u066c/g,',');
- if(/\bبلو\b|بلو\s*بانک/i.test(t)){
+ if(/بلو/i.test(t)){
   const profit=/سود\s*شما/i.test(t),am=profit?t.match(/([\d,٬،.]+)\s*ریال\s*بابت\s*سود/i):t.match(/برداشت\s*پول[\s\S]*?([\d,٬،.]+)\s*ریال\s*از\s*حساب/i);
   const ba=t.match(/موجودی\s*:\s*([\d,٬،.]+)\s*ریال?/i),dt=t.match(/(\d{4})[./-](\d{1,2})[./-](\d{1,2})/),tm=t.match(/(\d{1,2}:\d{2}(?::\d{2})?)/);
   if(!am||!ba||!dt)return{error:'نوع تراکنش، مبلغ، موجودی یا تاریخ پیامک بلو پیدا نشد. متن کامل پیامک را کپی کنید.'};
