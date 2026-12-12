@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'hesabdari-seniors-v11';
+const CACHE_NAME = 'hesabdari-seniors-v12';
 const APP_SHELL = ['./', './index.html', './index-upgrade.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
