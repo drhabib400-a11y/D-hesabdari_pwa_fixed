@@ -410,7 +410,11 @@ function extractVoiceAmountAndTitle(input){
   // Remove the currency word immediately following the number expression.
   if(tokens[picked.end+1]&&currencyWords.has(tokens[picked.end+1]))keep.add(picked.end+1);
   const title=tokens.filter((t,i)=>!keep.has(i)&&!commandWords.has(t)&&!currencyWords.has(t)).join(' ').replace(/\s+/g,' ').trim();
-  return{amount:picked.amount,title,sourceText:text};
+  // مبالغ گفتاری به‌صورت پیش‌فرض تومان هستند؛ فقط اگر کاربر صریحاً «ریال» بگوید، تبدیل انجام نمی‌شود.
+  const spokenInRial=/(^|\\s)ریال($|\\s)/.test(text);
+  const rialAmount=spokenInRial?picked.amount:picked.amount*10;
+  if(!Number.isSafeInteger(rialAmount)||rialAmount<=0)return{amount:0,title,sourceText:text};
+  return{amount:rialAmount,title,sourceText:text,unit:'ریال'};
 }
 function undoLastVoiceTransaction(){const idx=txs.findIndex(t=>t.source==='voice');if(idx<0)return false;const removed=txs.splice(idx,1)[0];localStorage.setItem(KEY,JSON.stringify(txs));if(removed.id){shoppingItems=shoppingItems.filter(s=>s.txId!==removed.id);persistShopping()}render();renderShopping();say('ثبت صوتی قبلی حذف شد: '+(removed.title||'تراکنش')+'، '+money(removed.amount),true);return true}
 function undoLastVoiceNote(){const last=notes.findIndex(n=>n.source==='voice');if(last>=0){const n=notes.splice(last,1)[0];persistNotes();renderNotes();say('مورد صوتی از دفتر پاک شد: '+n.text,true);return true}return false}
