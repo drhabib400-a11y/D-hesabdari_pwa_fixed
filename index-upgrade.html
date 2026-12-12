@@ -234,7 +234,7 @@ function bankDigits(v){return normalizeDigits(v).replace(/[۰-۹]/g,d=>'۰۱۲۳
 function parseBankSms(raw){
  const t=bankDigits(raw||'').replace(/\u066c/g,',');
  if(!/بانک\s*ملی|بانك\s*ملي/i.test(t))return{error:'این پیامک با الگوی بانک ملی ایران تطبیق ندارد.'};
- const am=t.match(/انتقالی\s*:\s*([\d,٬،.]+)\s*([+-])/i),ac=t.match(/حساب\s*:\s*(\d{4,})/i),ba=t.match(/مانده\s*:\s*([\d,٬،.]+)/i),tm=t.match(/(\d{4})\s*[-–]\s*(\d{1,2}:\d{2})/);
+ const am=t.match(/انتقال[یي]\s*:\s*([\d,٬،.]+)\s*([+-])/i),ac=t.match(/حساب\s*:\s*(\d{4,})/i),ba=t.match(/مانده\s*:\s*([\d,٬،.]+)/i),tm=t.match(/(\d{4})\s*[-–]\s*(\d{1,2}:\d{2})/);
  if(!am||!ac||!ba)return{error:'مبلغ انتقالی، شماره حساب یا مانده پیدا نشد. متن پیامک را کامل کپی کنید.'};
  const amount=Number(am[1].replace(/[,٬،.]/g,'')),balance=Number(ba[1].replace(/[,٬،.]/g,''));
  if(!Number.isSafeInteger(amount)||amount<=0||!Number.isSafeInteger(balance))return{error:'مبلغ پیامک معتبر نیست.'};
