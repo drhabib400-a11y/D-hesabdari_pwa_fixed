@@ -125,7 +125,7 @@ input,select,textarea,button{max-width:100%;touch-action:manipulation}
 <section id="addExpense" class="page"><div class="card"><h2>ثبت هزینه</h2><div class="field"><label for="expenseTitle">عنوان هزینه</label><input id="expenseTitle" placeholder="مثلاً خرید نان"></div><div class="row"><div class="field"><label for="expenseAmount">مبلغ (ریال)</label><input id="expenseAmount" class="money-input" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۵۰٬۰۰۰" oninput="formatMoneyField(this)"></div><div class="field"><label for="expenseCategory">دسته‌بندی</label><select id="expenseCategory"><option>خوراک و خرید</option><option>دارو و درمان</option><option>قبوض</option><option>رفت‌وآمد</option><option>خانه</option><option>سایر</option></select></div></div><div class="field"><label for="expenseNote">توضیحات (اختیاری)</label><input id="expenseNote" placeholder="توضیح کوتاه"></div><button class="btn" onclick="saveTx('out')">ثبت هزینه</button><button class="btn secondary" onclick="openPage('home')">بازگشت</button></div></section>
 <section id="addIncome" class="page"><div class="card"><h2>ثبت درآمد</h2><div class="field"><label for="incomeTitle">عنوان درآمد</label><input id="incomeTitle" placeholder="مثلاً حقوق بازنشستگی"></div><div class="field"><label for="incomeAmount">مبلغ (ریال)</label><input id="incomeAmount" class="money-input" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۱٬۰۰۰٬۰۰۰" oninput="formatMoneyField(this)"></div><div class="field"><label for="incomeNote">توضیحات (اختیاری)</label><input id="incomeNote" placeholder="توضیح کوتاه"></div><button class="btn" onclick="saveTx('in')">ثبت درآمد</button><button class="btn secondary" onclick="openPage('home')">بازگشت</button></div></section>
 <section id="bankSms" class="page">
-<div class="card"><h2>ثبت پیامک بانکی</h2><p class="muted">پیامک را از برنامه پیامک گوشی کپی و اینجا جای‌گذاری کنید. الگوهای بانک ملی، بانک سامان و بلو پشتیبانی می‌شوند. مبلغ پیامک مستقیماً ریال است.</p>
+<div class="card"><h2>ثبت پیامک بانکی</h2><p class="muted">پیامک را از برنامه پیامک گوشی کپی و اینجا جای‌گذاری کنید. حساب بانکی را از فهرست انتخاب کنید. ثبت حساب برای بانک‌های دیگر نیز ممکن است؛ تشخیص خودکار متن پیامک فعلاً فقط برای الگوهای ملی، سامان و بلو فعال است. مبلغ پیامک مستقیماً ریال است.</p>
 <div class="field"><label for="bankSmsText">متن کامل پیامک</label><textarea id="bankSmsText" placeholder="بانك ملي ايران&#10;انتقالي:100,000,000-&#10;حساب:84007&#10;مانده:159,604,837&#10;0919-11:39"></textarea></div>
 <button class="btn" onclick="previewBankSms()">بررسی پیامک</button><div id="bankSmsPreview" class="muted" style="margin-top:12px"></div>
 <button id="saveBankSmsBtn" class="btn" style="display:none" onclick="saveBankSms()">ثبت در حساب‌ها</button><button class="btn secondary" onclick="openPage('home')">بازگشت</button></div>
@@ -191,7 +191,40 @@ input,select,textarea,button{max-width:100%;touch-action:manipulation}
 <section id="settings" class="page"><div class="card"><h2>حساب‌های بانکی و موجودی اولیه</h2><p class="muted">ابتدا یک تاریخ شروع مشترک ثبت کنید. موجودی اولیه هر حساب مربوط به همان تاریخ است؛ سپس پیامک‌های بعد از آن تاریخ به حساب متصل می‌شوند.</p>
 <div class="field"><label for="bankStartDate">تاریخ شروع مشترک (شمسی)</label><input id="bankStartDate" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۷"></div>
 <div class="field"><label for="bankSetupName">نام دلخواه حساب (اختیاری)</label><input id="bankSetupName" placeholder="مثلاً حساب اصلی"></div>
-<div class="field"><label for="bankSetupBank">بانک</label><select id="bankSetupBank"><option value="بانک ملی ایران">بانک ملی</option><option value="بانک سامان">بانک سامان</option><option value="بلو">بلو</option></select></div>
+<div class="field"><label for="bankSetupBank">بانک</label><select id="bankSetupBank" onchange="toggleCustomBank()">
+<option value="بانک ملی ایران">بانک ملی</option>
+<option value="بانک سپه">بانک سپه</option>
+<option value="بانک صادرات ایران">بانک صادرات</option>
+<option value="بانک تجارت">بانک تجارت</option>
+<option value="بانک ملت">بانک ملت</option>
+<option value="بانک رفاه کارگران">بانک رفاه</option>
+<option value="بانک کشاورزی">بانک کشاورزی</option>
+<option value="بانک مسکن">بانک مسکن</option>
+<option value="پست بانک ایران">پست بانک</option>
+<option value="بانک توسعه تعاون">بانک توسعه تعاون</option>
+<option value="بانک صنعت و معدن">بانک صنعت و معدن</option>
+<option value="بانک توسعه صادرات ایران">بانک توسعه صادرات</option>
+<option value="بانک قرض‌الحسنه مهر ایران">بانک قرض‌الحسنه مهر ایران</option>
+<option value="بانک قرض‌الحسنه رسالت">بانک قرض‌الحسنه رسالت</option>
+<option value="بانک پاسارگاد">بانک پاسارگاد</option>
+<option value="بانک پارسیان">بانک پارسیان</option>
+<option value="بانک سامان">بانک سامان</option>
+<option value="بانک اقتصاد نوین">بانک اقتصاد نوین</option>
+<option value="بانک کارآفرین">بانک کارآفرین</option>
+<option value="بانک سینا">بانک سینا</option>
+<option value="بانک شهر">بانک شهر</option>
+<option value="بانک دی">بانک دی</option>
+<option value="بانک گردشگری">بانک گردشگری</option>
+<option value="بانک ایران زمین">بانک ایران زمین</option>
+<option value="بانک خاورمیانه">بانک خاورمیانه</option>
+<option value="بانک آینده (حساب‌های قدیمی)">بانک آینده (حساب‌های قدیمی)</option>
+<option value="بلو">بلو</option>
+<option value="ویپاد">ویپاد</option>
+<option value="بانکینو">بانکینو</option>
+<option value="توبانک">توبانک</option>
+<option value="سایر">سایر / بانک دلخواه</option>
+</select></div>
+<div class="field" id="customBankField" hidden><label for="customBankName">نام بانک یا مؤسسه</label><input id="customBankName" placeholder="نام بانک را وارد کنید"></div>
 <div class="field"><label for="bankSetupAccount">شناسه حساب مطابق پیامک</label><input id="bankSetupAccount" placeholder="ملی: 84007 | سامان: شماره درج‌شده در پیامک | بلو: بلو"></div>
 <div class="field"><label for="bankOpeningBalance">موجودی اولیه در تاریخ شروع (ریال)</label><input id="bankOpeningBalance" class="money-input" type="text" inputmode="numeric" placeholder="موجودی همان روز"></div>
 <button class="btn" type="button" onclick="saveBankAccountSetup()">＋ ثبت حساب بانکی</button>
@@ -276,18 +309,20 @@ function saveBankSms(){
  $('saveBankSmsBtn').style.display='none';smsDraft=null;render();say(other?'انتقال بین دو حساب شناسایی شد.':'پیامک بانکی ثبت شد؛ مبلغ به ریال ذخیره شد.');
 }
 function bankDateKey(v){const p=normalizeDigits(v||'').match(/(\d{4})[./-](\d{1,2})[./-](\d{1,2})/);return p?Number(p[1]+p[2].padStart(2,'0')+p[3].padStart(2,'0')):0}
+function toggleCustomBank(){const select=$('bankSetupBank'),field=$('customBankField');if(field)field.hidden=!select||select.value!=='سایر';}
 function saveBankAccountSetup(){
- const date=normalizeDigits($('bankStartDate').value).replace(/[.-]/g,'/').trim(),bank=$('bankSetupBank').value,account=normalizeDigits($('bankSetupAccount').value).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim(),name=$('bankSetupName').value.trim(),opening=parseAmount($('bankOpeningBalance').value);
+ const date=normalizeDigits($('bankStartDate').value).replace(/[.-]/g,'/').trim(),selectedBank=$('bankSetupBank').value,customBank=$('customBankName')?$('customBankName').value.trim():'',bank=selectedBank==='سایر'?customBank:selectedBank,account=normalizeDigits($('bankSetupAccount').value).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim(),name=$('bankSetupName').value.trim(),opening=parseAmount($('bankOpeningBalance').value);
  const status=$('bankSetupStatus');
  if(!/^\d{4}\/\d{1,2}\/\d{1,2}$/.test(date)){status.textContent='تاریخ را به شکل ۱۴۰۵/۰۹/۰۷ وارد کنید.';return}
  if(bankStartDate&&date!==bankStartDate){status.textContent='تاریخ شروع پس از ثبت اولین حساب ثابت می‌ماند تا محاسبات همه حساب‌ها یک مبنا داشته باشند.';return}
+ if(!bank){status.textContent='نام بانک را وارد کنید.';return}
  if(!account){status.textContent='شناسه حساب را دقیقاً مطابق پیامک وارد کنید.';return}
  if(!Number.isSafeInteger(opening)||opening<0){status.textContent='موجودی اولیه معتبر نیست.';return}
  if(bankAccounts.some(a=>a.bank===bank&&a.account===account)){status.textContent='این حساب قبلاً تعریف شده است.';return}
  bankStartDate=date;localStorage.setItem(BANKSTARTKEY,bankStartDate);
  bankAccounts.push({id:Date.now(),bank,account,name:name||bank+' '+account,openingBalance:opening});
  localStorage.setItem(BANKCFGKEY,JSON.stringify(bankAccounts));
- $('bankSetupName').value='';$('bankSetupAccount').value='';$('bankOpeningBalance').value='';
+ $('bankSetupName').value='';$('bankSetupAccount').value='';$('bankOpeningBalance').value='';if($('customBankName'))$('customBankName').value='';if($('bankSetupBank'))$('bankSetupBank').value='بانک ملی ایران';toggleCustomBank();
  renderBankAccounts();status.textContent='حساب ثبت شد. از تاریخ شروع مشترک به بعد، گردش پیامک‌ها در موجودی این حساب محاسبه می‌شود.';
 }
 function renderBankAccounts(){
