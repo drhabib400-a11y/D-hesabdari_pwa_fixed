@@ -137,7 +137,7 @@ input,select,textarea,button{max-width:100%;touch-action:manipulation}
 <section id="addExpense" class="page"><div class="card"><h2>ثبت هزینه</h2><div class="field"><label for="expenseTitle">عنوان هزینه</label><input id="expenseTitle" placeholder="مثلاً خرید نان"></div><div class="row"><div class="field"><label for="expenseAmount">مبلغ (ریال)</label><input id="expenseAmount" class="money-input" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۵۰٬۰۰۰" oninput="formatMoneyField(this)"></div><div class="field"><label for="expenseCategory">دسته‌بندی</label><select id="expenseCategory"><option>خوراک و خرید</option><option>دارو و درمان</option><option>قبوض</option><option>رفت‌وآمد</option><option>خانه</option><option>سایر</option></select></div></div><div class="field"><label for="expenseNote">توضیحات (اختیاری)</label><input id="expenseNote" placeholder="توضیح کوتاه"></div><button class="btn" onclick="saveTx('out')">ثبت هزینه</button><button class="btn secondary" onclick="openPage('home')">بازگشت</button></div></section>
 <section id="addIncome" class="page"><div class="card"><h2>ثبت درآمد</h2><div class="field"><label for="incomeTitle">عنوان درآمد</label><input id="incomeTitle" placeholder="مثلاً حقوق بازنشستگی"></div><div class="field"><label for="incomeAmount">مبلغ (ریال)</label><input id="incomeAmount" class="money-input" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۱٬۰۰۰٬۰۰۰" oninput="formatMoneyField(this)"></div><div class="field"><label for="incomeNote">توضیحات (اختیاری)</label><input id="incomeNote" placeholder="توضیح کوتاه"></div><button class="btn" onclick="saveTx('in')">ثبت درآمد</button><button class="btn secondary" onclick="openPage('home')">بازگشت</button></div></section>
 <section id="bankSms" class="page">
-<div class="card"><h2>ثبت پیامک بانکی</h2><p class="muted">پیامک را از برنامه پیامک گوشی کپی و اینجا جای‌گذاری کنید. فعلاً الگوی «بانک ملی ایران» پشتیبانی می‌شود. مبلغ پیامک مستقیماً ریال است.</p>
+<div class="card"><h2>ثبت پیامک بانکی</h2><p class="muted">پیامک را از برنامه پیامک گوشی کپی و اینجا جای‌گذاری کنید. الگوهای بانک ملی، بانک سامان و بلو پشتیبانی می‌شوند. مبلغ پیامک مستقیماً ریال است.</p>
 <div class="field"><label for="bankSmsText">متن کامل پیامک</label><textarea id="bankSmsText" placeholder="بانك ملي ايران&#10;انتقالي:100,000,000-&#10;حساب:84007&#10;مانده:159,604,837&#10;0919-11:39"></textarea></div>
 <button class="btn" onclick="previewBankSms()">بررسی پیامک</button><div id="bankSmsPreview" class="muted" style="margin-top:12px"></div>
 <button id="saveBankSmsBtn" class="btn" style="display:none" onclick="saveBankSms()">ثبت در حساب‌ها</button><button class="btn secondary" onclick="openPage('home')">بازگشت</button></div>
@@ -262,7 +262,7 @@ function parseBankSms(raw){
   const type=dep?'in':'out',kind=dep?'واریز':'برداشت';
   return{bank:'بانک سامان',amount,type,category:dep?'واریز بانکی':'خرید کالا',title:dep?'واریز بانکی':'برداشت بابت خرید کالا',kind,account:ac[1],balance,date:dt?dt[1]:'',stamp:(dt?dt[1]:'')+(tm?' '+tm[1]:''),raw:String(raw).trim()};
  }
- if(!/بانک\s*ملی|بانك\s*ملي/i.test(t))return{error:'فعلاً الگوی بانک ملی و بانک سامان پشتیبانی می‌شود.'};
+ if(!/بانک\s*ملی|بانك\s*ملي/i.test(t))return{error:'فعلاً الگوهای بانک ملی، بانک سامان و بلو پشتیبانی می‌شوند.'};
  const am=t.match(/(انتقال[یي]?|پایانه\s*فروش|سود)\s*:\s*([\d,٬،.]+)\s*([+-])/i),ac=t.match(/حساب\s*:\s*(\d{4,})/i),ba=t.match(/مانده\s*:\s*([\d,٬،.]+)/i),tm=t.match(/(\d{4})\s*[-–]\s*(\d{1,2}:\d{2})/);
  if(!am||!ac||!ba)return{error:'نوع تراکنش، مبلغ، شماره حساب یا مانده پیدا نشد. متن پیامک را کامل کپی کنید.'};
  const kind=am[1].replace(/ي/g,'ی'),amount=Number(am[2].replace(/[,٬،.]/g,'')),balance=Number(ba[1].replace(/[,٬،.]/g,''));
@@ -289,7 +289,7 @@ function saveBankSms(){
 }
 function bankDateKey(v){const p=normalizeDigits(v||'').match(/(\d{4})[./-](\d{1,2})[./-](\d{1,2})/);return p?Number(p[1]+p[2].padStart(2,'0')+p[3].padStart(2,'0')):0}
 function saveBankAccountSetup(){
- const date=normalizeDigits($('bankStartDate').value).replace(/[.-]/g,'/').trim(),bank=$('bankSetupBank').value,account=normalizeDigits($('bankSetupAccount').value).trim(),name=$('bankSetupName').value.trim(),opening=parseAmount($('bankOpeningBalance').value);
+ const date=normalizeDigits($('bankStartDate').value).replace(/[.-]/g,'/').trim(),bank=$('bankSetupBank').value,account=normalizeDigits($('bankSetupAccount').value).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim(),name=$('bankSetupName').value.trim(),opening=parseAmount($('bankOpeningBalance').value);
  const status=$('bankSetupStatus');
  if(!/^\d{4}\/\d{1,2}\/\d{1,2}$/.test(date)){status.textContent='تاریخ را به شکل ۱۴۰۵/۰۹/۰۷ وارد کنید.';return}
  if(bankStartDate&&date!==bankStartDate){status.textContent='تاریخ شروع پس از ثبت اولین حساب ثابت می‌ماند تا محاسبات همه حساب‌ها یک مبنا داشته باشند.';return}
