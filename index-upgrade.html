@@ -276,7 +276,7 @@ function previewBankSms(){
  const p=parseBankSms($('bankSmsText').value.trim()),box=$('bankSmsPreview'),btn=$('saveBankSmsBtn');smsDraft=null;btn.style.display='none';
  if(p.error){box.textContent=p.error;return}
  if(txs.some(x=>x.source==='bank-sms'&&x.bankRaw===p.raw)){box.textContent='این پیامک قبلاً ثبت شده است.';return}
- smsDraft=p;box.innerHTML='<b>بانک:</b> '+esc(p.bank)+'<br><b>نوع:</b> '+(p.type==='out'?'برداشت':'واریز')+' ('+esc(p.kind)+')'+'<br><b>مبلغ:</b> '+fa(p.amount)+' ریال<br><b>شماره حساب:</b> '+esc(p.account)+'<br><b>مانده:</b> '+fa(p.balance)+' ریال<br><b>زمان:</b> '+esc(p.stamp||'مشخص نیست')+'<br>لطفاً اطلاعات را بررسی کنید.';
+ smsDraft=p;const registered=bankAccounts.some(a=>a.bank===p.bank&&String(a.account)===String(p.account)),smsDate=p.date||jalaliDate(),beforeStart=bankStartDate&&bankDateKey(smsDate)&&bankDateKey(smsDate)<bankDateKey(bankStartDate),guidance=!registered?'هشدار: این حساب در تنظیمات تعریف نشده است؛ برای محاسبه موجودی، ابتدا آن را با موجودی اولیه ثبت کنید.':beforeStart?'این پیامک قبل از تاریخ شروع است؛ در سوابق می‌ماند اما در محاسبه موجودی دوره جدید وارد نمی‌شود.':'حساب تعریف شده است و این تراکنش در گردش بعد از تاریخ شروع محاسبه می‌شود.';box.innerHTML='<b>بانک:</b> '+esc(p.bank)+'<br><b>نوع:</b> '+(p.type==='out'?'برداشت':'واریز')+' ('+esc(p.kind)+')'+'<br><b>مبلغ:</b> '+fa(p.amount)+' ریال<br><b>شماره حساب:</b> '+esc(p.account)+'<br><b>مانده:</b> '+fa(p.balance)+' ریال<br><b>زمان:</b> '+esc(p.stamp||'مشخص نیست')+'<br>'+esc(guidance);
  btn.style.display='block';
 }
 function saveBankSms(){
